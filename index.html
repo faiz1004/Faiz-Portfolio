@@ -2,7 +2,17 @@
 <html lang="en">
 
 <head>
-    <script>document.documentElement.classList.add('js');</script>
+    <script>
+        (function () {
+            var d = document.documentElement;
+            d.classList.add('js');
+            var saved = null;
+            try { saved = localStorage.getItem('motion'); } catch (e) { }
+            var calm = saved ? saved === 'calm'
+                : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            d.setAttribute('data-motion', calm ? 'calm' : 'full');
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#050510" media="(prefers-color-scheme: dark)">
@@ -357,6 +367,16 @@
             min-height: 48px;
             padding: 0.5rem;
             transition: color 0.3s;
+        }
+
+        .motion-toggle .motion-on,
+        html[data-motion="calm"] .motion-toggle .motion-off {
+            display: block;
+        }
+
+        .motion-toggle .motion-off,
+        html[data-motion="calm"] .motion-toggle .motion-on {
+            display: none;
         }
 
         .theme-toggle:hover {
@@ -1620,79 +1640,84 @@
         }
 
         /* ── REDUCED MOTION: disable heavy animations on low-power devices ── */
+        /* ════════════════════════════════════════════
+           CALM MODE — driven by [data-motion="calm"], which is set from
+           the OS preference and can be overridden by the nav toggle.
+        ════════════════════════════════════════════ */
+        html[data-motion="calm"] {
+            scroll-behavior: auto;
+        }
+
+        /* Calm, not dead: content still fades in, nothing travels across
+           the screen and nothing loops forever. */
+        html[data-motion="calm"].js .reveal,
+        html[data-motion="calm"].js .reveal.fade-up,
+        html[data-motion="calm"].js .reveal.slide-left,
+        html[data-motion="calm"].js .reveal.slide-right,
+        html[data-motion="calm"].js .stagger-child {
+            transform: none !important;
+            transition: opacity 0.45s ease;
+            transition-delay: calc(var(--i, 0) * 40ms);
+        }
+
+        /* A bar filling to its value is information, so it stays — just calmer */
+        html[data-motion="calm"] .skill-bar-fill {
+            transition: transform 0.9s ease;
+        }
+
+        html[data-motion="calm"] nav {
+            transition: background 0.3s ease, padding 0.3s ease;
+        }
+
+        html[data-motion="calm"] .mobile-menu {
+            transform: none !important;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        html[data-motion="calm"] .mobile-menu a {
+            transform: none !important;
+            transition: opacity 0.25s ease, color 0.2s ease;
+        }
+
+        html[data-motion="calm"] .nav-links a::after {
+            transition: transform 0.2s ease;
+        }
+
+        html[data-motion="calm"] #loader {
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        html[data-motion="calm"] #loader.hidden {
+            transform: none;
+            filter: none;
+        }
+
+        /* Looping decoration is what reduced motion is really for */
+        html[data-motion="calm"] .loader-bar {
+            animation: none;
+            width: 100%;
+        }
+
+        html[data-motion="calm"] .badge-dot,
+        html[data-motion="calm"] .card-3d,
+        html[data-motion="calm"] .ripple-ring,
+        html[data-motion="calm"] .contact-ripple {
+            animation: none;
+        }
+
+        html[data-motion="calm"] .hero-name {
+            animation: none;
+            background-position: 0% 50%;
+        }
+
+        /* Without JS no attribute is set, so honour the OS directly */
         @media (prefers-reduced-motion: reduce) {
-            html {
-                scroll-behavior: auto;
-            }
-
-            /* Calm, not dead: content still fades in, nothing travels across
-               the screen and nothing loops forever. */
-            html.js .reveal,
-            html.js .reveal.fade-up,
-            html.js .reveal.slide-left,
-            html.js .reveal.slide-right,
-            html.js .stagger-child {
-                transform: none !important;
-                transition: opacity 0.45s ease;
-                transition-delay: calc(var(--i, 0) * 40ms);
-            }
-
-            /* A bar filling to its value is information, so it stays — just calmer */
-            .skill-bar-fill {
-                transition: transform 0.9s ease;
-            }
-
-            nav {
-                transition: background 0.3s ease, padding 0.3s ease;
-            }
-
-            .mobile-menu {
-                transform: none !important;
-                transition: opacity 0.25s ease, visibility 0.25s ease;
-            }
-
-            .mobile-menu a {
-                transform: none !important;
-                transition: opacity 0.25s ease, color 0.2s ease;
-            }
-
-            .nav-links a::after {
-                transition: transform 0.2s ease;
-            }
-
-            #loader {
-                transition: opacity 0.4s ease, visibility 0.4s ease;
-            }
-
-            #loader.hidden {
-                transform: none;
-                filter: none;
-            }
-
-            /* Looping decoration is what this setting is really for */
-            .loader-bar {
-                animation: none;
-                width: 100%;
-            }
-
-            .badge-dot {
-                animation: none;
-            }
-
-            .hero-name {
-                animation: none;
-                background-position: 0% 50%;
-            }
-
-            .card-3d {
-                animation: none;
-            }
-
-            .ripple-ring {
-                animation: none;
-            }
-
-            .contact-ripple {
+            html:not([data-motion]) .loader-bar,
+            html:not([data-motion]) .badge-dot,
+            html:not([data-motion]) .card-3d,
+            html:not([data-motion]) .ripple-ring,
+            html:not([data-motion]) .contact-ripple,
+            html:not([data-motion]) .hero-name {
                 animation: none;
             }
         }
@@ -2279,6 +2304,19 @@
             </li>
         </ul>
         <div class="nav-actions">
+            <button id="motion-toggle" class="theme-toggle motion-toggle" aria-label="Toggle animations"
+                aria-pressed="false" title="Toggle animations">
+                <svg class="motion-on" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 5-5 5-5"></path>
+                    <path d="M2 18c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 5-4" opacity="0.45"></path>
+                </svg>
+                <svg class="motion-off" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12h18"></path>
+                    <path d="M3 17h18" opacity="0.45"></path>
+                </svg>
+            </button>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Theme">
                 <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2893,7 +2931,31 @@
         })();
 
         /* ── MOTION PREFERENCE ── */
-        const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const docEl = document.documentElement;
+        const motionToggle = document.getElementById('motion-toggle');
+        const isCalm = () => docEl.getAttribute('data-motion') === 'calm';
+        let noMotion = isCalm();
+
+        function setMotion(mode, remember) {
+            docEl.setAttribute('data-motion', mode);
+            noMotion = mode === 'calm';
+            if (motionToggle) {
+                motionToggle.setAttribute('aria-pressed', noMotion ? 'true' : 'false');
+                motionToggle.setAttribute('aria-label',
+                    noMotion ? 'Turn animations on' : 'Turn animations off');
+            }
+            if (remember) { try { localStorage.setItem('motion', mode); } catch (e) { } }
+        }
+        setMotion(isCalm() ? 'calm' : 'full', false);
+        if (motionToggle) {
+            motionToggle.addEventListener('click', () => setMotion(isCalm() ? 'full' : 'calm', true));
+        }
+        // Follow the OS while the visitor has not chosen for themselves
+        window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+            let saved = null;
+            try { saved = localStorage.getItem('motion'); } catch (err) { }
+            if (!saved) setMotion(e.matches ? 'calm' : 'full', false);
+        });
 
         /* ── SCROLL REVEAL ── */
         const reveals = document.querySelectorAll('.reveal');
