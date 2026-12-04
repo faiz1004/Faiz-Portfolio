@@ -1625,26 +1625,43 @@
                 scroll-behavior: auto;
             }
 
+            /* Calm, not dead: content still fades in, nothing travels across
+               the screen and nothing loops forever. */
             html.js .reveal,
-            .reveal,
+            html.js .reveal.fade-up,
+            html.js .reveal.slide-left,
+            html.js .reveal.slide-right,
             html.js .stagger-child {
-                opacity: 1;
-                transform: none;
-                transition: none;
+                transform: none !important;
+                transition: opacity 0.45s ease;
+                transition-delay: calc(var(--i, 0) * 40ms);
             }
 
-            /* Bars arrive at their value without the sweep */
+            /* A bar filling to its value is information, so it stays — just calmer */
             .skill-bar-fill {
-                transform: scaleX(var(--w, 1));
-                transition: none;
+                transition: transform 0.9s ease;
             }
 
-            nav,
-            .mobile-menu,
-            .mobile-menu a,
-            .nav-links a::after,
+            nav {
+                transition: background 0.3s ease, padding 0.3s ease;
+            }
+
+            .mobile-menu {
+                transform: none !important;
+                transition: opacity 0.25s ease, visibility 0.25s ease;
+            }
+
+            .mobile-menu a {
+                transform: none !important;
+                transition: opacity 0.25s ease, color 0.2s ease;
+            }
+
+            .nav-links a::after {
+                transition: transform 0.2s ease;
+            }
+
             #loader {
-                transition: none;
+                transition: opacity 0.4s ease, visibility 0.4s ease;
             }
 
             #loader.hidden {
@@ -1652,6 +1669,7 @@
                 filter: none;
             }
 
+            /* Looping decoration is what this setting is really for */
             .loader-bar {
                 animation: none;
                 width: 100%;
@@ -1672,11 +1690,6 @@
 
             .ripple-ring {
                 animation: none;
-            }
-
-            /* An endless scroll is the kind of motion this setting asks us to stop */
-            .marquee-track {
-                animation-play-state: paused !important;
             }
 
             .contact-ripple {
@@ -2943,8 +2956,8 @@
             })
             .filter(Boolean);
         function runCount({ el, target, suffix }) {
-            if (noMotion || target > 999) { el.textContent = target + suffix; return; }
-            const dur = 1100, t0 = performance.now();
+            if (target > 999) { el.textContent = target + suffix; return; }
+            const dur = noMotion ? 650 : 1100, t0 = performance.now();
             el.style.fontVariantNumeric = 'tabular-nums';
             (function tick(now) {
                 const k = Math.min(1, (now - t0) / dur);
