@@ -3,22 +3,29 @@
   "short_name": "Faiz.dev",
   "description": "Google Apps Script Engineer & Full-Stack Developer. Web apps, automation tools, and Google Workspace add-ons.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#050510",
   "theme_color": "#050510",
   "icons": [
     {
-      "src": "./favicon.png",
+      "src": "./favicon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./favicon.png",
+      "src": "./favicon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
