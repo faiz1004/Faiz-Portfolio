@@ -2998,17 +2998,36 @@
         }
 
         /* ── SKILL BARS ── */
+        /* Watch the track, never the fill: the fill starts at scaleX(0), so it
+           has no area and a ratio threshold on it can never be satisfied. */
         const bars = document.querySelectorAll('.skill-bar-fill');
+        const tracks = document.querySelectorAll('.skill-bar-bg');
+        function fillBar(track) {
+            const fill = track.querySelector('.skill-bar-fill');
+            if (!fill || fill.classList.contains('filled')) return;
+            const group = track.closest('.skill-group') || track.closest('.skills-grid');
+            const row = group ? [...group.querySelectorAll('.skill-bar-bg')] : [track];
+            fill.style.setProperty('--i', Math.max(0, row.indexOf(track)));
+            fill.classList.add('filled');
+        }
         const skillObs = new IntersectionObserver((entries) => {
             entries.forEach(e => {
                 if (!e.isIntersecting) return;
-                const row = [...e.target.closest('.skill-group, .skills-grid, body').querySelectorAll('.skill-bar-fill')];
-                e.target.style.setProperty('--i', Math.max(0, row.indexOf(e.target)));
-                e.target.classList.add('filled');
+                fillBar(e.target);
                 skillObs.unobserve(e.target);
             });
-        }, { threshold: 0.3 });
-        bars.forEach(b => skillObs.observe(b));
+        }, { threshold: 0.25 });
+        tracks.forEach(t => skillObs.observe(t));
+        // Safety net: anything already past the viewport fills on first scroll
+        window.addEventListener('scroll', function fallback() {
+            tracks.forEach(t => {
+                const r = t.getBoundingClientRect();
+                if (r.top < window.innerHeight && r.bottom > 0) fillBar(t);
+            });
+            if ([...bars].every(b => b.classList.contains('filled'))) {
+                window.removeEventListener('scroll', fallback);
+            }
+        }, { passive: true });
 
         /* ── COUNT-UP FOR THE STAT NUMBERS ── */
         const countEls = [...document.querySelectorAll('.stat-val, .card-mini-val')]
