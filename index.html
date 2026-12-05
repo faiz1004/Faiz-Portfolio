@@ -8,9 +8,8 @@
             d.classList.add('js');
             var saved = null;
             try { saved = localStorage.getItem('motion'); } catch (e) { }
-            var calm = saved ? saved === 'calm'
-                : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            d.setAttribute('data-motion', calm ? 'calm' : 'full');
+            // Animations are on by default; the nav toggle opts out.
+            d.setAttribute('data-motion', saved === 'calm' ? 'calm' : 'full');
         })();
     </script>
     <meta charset="UTF-8">
@@ -958,10 +957,11 @@
         }
 
         .about-stats {
+            grid-column: 1 / -1;
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(4, 1fr);
             gap: 1rem;
-            margin-top: 2rem;
+            margin-top: 1rem;
         }
 
         .stat-card {
@@ -969,11 +969,14 @@
             border: 1px solid var(--border);
             border-radius: 16px;
             padding: 1.25rem;
+            min-width: 0;
         }
 
         .stat-val {
             font-family: 'Syne', sans-serif;
-            font-size: 2rem;
+            font-size: clamp(1.15rem, 2vw, 2rem);
+            white-space: nowrap;
+            letter-spacing: -0.02em;
             font-weight: 800;
             background: linear-gradient(135deg, var(--indigo-light), var(--cyan));
             -webkit-background-clip: text;
@@ -983,6 +986,7 @@
 
         .stat-key {
             font-size: 0.8rem;
+            line-height: 1.4;
             color: var(--text3);
             margin-top: 0.25rem;
         }
@@ -1899,7 +1903,7 @@
             }
 
             .about-stats {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(4, 1fr);
             }
 
             .skills-grid {
@@ -1990,6 +1994,7 @@
 
             .about-stats {
                 grid-template-columns: 1fr 1fr;
+                gap: 0.6rem;
             }
 
             .card-3d-wrap {
@@ -2054,7 +2059,7 @@
                iPhones (375–430px) were showing 1fr 1fr causing overflow.
                This moves the collapse up to cover all common phone widths. */
             .about-stats {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr 1fr;
             }
 
             /* tag-list: wrap tags so they never overflow */
@@ -2471,24 +2476,6 @@
                         interfaces and backend automation.</p>
                     <p>Whether it's a responsive React app, a complex Apps Script engine processing 100,000+ rows, or a
                         Gemini AI-integrated workflow — I bring both the visual and the logic.</p>
-                    <div class="about-stats">
-                        <div class="stat-card reveal fade-up reveal-delay-2">
-                            <div class="stat-val">2+</div>
-                            <div class="stat-key">Live Marketplace Add-ons</div>
-                        </div>
-                        <div class="stat-card reveal fade-up reveal-delay-3">
-                            <div class="stat-val">100K+</div>
-                            <div class="stat-key">Rows Processed</div>
-                        </div>
-                        <div class="stat-card reveal fade-up reveal-delay-2">
-                            <div class="stat-val">2yr+</div>
-                            <div class="stat-key">Pro Experience</div>
-                        </div>
-                        <div class="stat-card reveal fade-up reveal-delay-3">
-                            <div class="stat-val">B.Tech</div>
-                            <div class="stat-key">CSE · AKTU</div>
-                        </div>
-                    </div>
                 </div>
                 <div class="reveal slide-right reveal-delay-2">
                     <ul class="info-list">
@@ -2502,6 +2489,24 @@
                         <li><strong>Stack</strong><span>React · Node · Google Apps Script · MongoDB</span></li>
                         <li><strong>Deploy</strong><span>Netlify · Vercel · GitHub</span></li>
                     </ul>
+                </div>
+                <div class="about-stats">
+                    <div class="stat-card reveal fade-up reveal-delay-2">
+                        <div class="stat-val">2+</div>
+                        <div class="stat-key">Live Marketplace Add-ons</div>
+                    </div>
+                    <div class="stat-card reveal fade-up reveal-delay-2">
+                        <div class="stat-val">100K+</div>
+                        <div class="stat-key">Rows Processed</div>
+                    </div>
+                    <div class="stat-card reveal fade-up reveal-delay-3">
+                        <div class="stat-val">2yr+</div>
+                        <div class="stat-key">Pro Experience</div>
+                    </div>
+                    <div class="stat-card reveal fade-up reveal-delay-3">
+                        <div class="stat-val">B.Tech</div>
+                        <div class="stat-key">CSE · AKTU</div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -2950,12 +2955,7 @@
         if (motionToggle) {
             motionToggle.addEventListener('click', () => setMotion(isCalm() ? 'full' : 'calm', true));
         }
-        // Follow the OS while the visitor has not chosen for themselves
-        window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
-            let saved = null;
-            try { saved = localStorage.getItem('motion'); } catch (err) { }
-            if (!saved) setMotion(e.matches ? 'calm' : 'full', false);
-        });
+        // Motion stays on unless the visitor turns it off with the toggle.
 
         /* ── SCROLL REVEAL ── */
         const reveals = document.querySelectorAll('.reveal');
